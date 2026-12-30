@@ -1,0 +1,3 @@
+export const dynamic='force-dynamic';
+import {NextResponse} from 'next/server';import {clientCreds} from '@/lib/store';import {power} from '@/lib/pterodactyl';import {ownServer,fail,HttpError} from '@/lib/auth';
+export async function POST(req:Request,{params}:{params:{id:string}}){try{const {row}=await ownServer(params.id);if(row.suspended)throw new HttpError(403,'Server is suspended. Renew it first.');const b=await req.json();if(!['start','stop','restart','kill'].includes(b.signal))throw new Error('Bad signal');await power(await clientCreds(row.nodeId),row.uuid,b.signal);return NextResponse.json({ok:true})}catch(e:any){return fail(e)}}
